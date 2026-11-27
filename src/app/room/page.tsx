@@ -128,7 +128,13 @@ export default function StudyRoomPage() {
       return;
     }
     const nextRunning = !running;
-    const state = { sessionMinutes, secondsLeft, running: nextRunning, completed: false, activeSessionId };
+    // Give the first session an ID when it starts; without one the completion
+    // effect cannot save it to progress. Keep the same ID when pausing/resuming.
+    const nextSessionId = nextRunning && !activeSessionId
+      ? (window.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`)
+      : activeSessionId;
+    const state = { sessionMinutes, secondsLeft, running: nextRunning, completed: false, activeSessionId: nextSessionId };
+    setActiveSessionId(nextSessionId);
     setRunning(nextRunning); publishTimer(state);
   }
 
